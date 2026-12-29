@@ -1,27 +1,59 @@
-# Scénic Trajets : étape 1 (app de test)
+# Scénic Trajets
 
-Cette petite app Android Auto affiche en direct ce que le Scénic transmet : le modèle, la batterie, l'autonomie, la vitesse et le kilométrage. Chaque ligne affiche soit la valeur, soit la raison de son absence (« non transmis par la voiture », « indisponible pour l'instant », « permission refusée »).
+App Android et Android Auto qui enregistre les trajets de la voiture : parcours GPS, batterie, coût. Conçue pour un Renault Scénic électrique, elle gère aussi plusieurs véhicules.
 
-## Installation (une seule fois)
+Version actuelle : **0.25 (test)**. Il faut Android 8 ou plus récent.
 
-1. Installe [Android Studio](https://developer.android.com/studio) sur ton ordinateur, puis ouvre ce dossier `scenic-trajets` (*File > Open*). Laisse Android Studio télécharger ce qui manque.
-2. Sur le téléphone, active le **mode développeur Android** : *Paramètres > À propos > Numéro de build*, à toucher 7 fois. Active ensuite **Débogage USB**.
-3. Active le **mode développeur d'Android Auto** : *Paramètres > Appareils connectés > Android Auto*, puis touche « Version » 10 fois. Dans le menu ⋮, ouvre *Paramètres pour les développeurs* et coche **Sources inconnues**.
-4. Branche le téléphone en USB et clique sur ▶ *Run* dans Android Studio. L'app n'a pas d'écran sur le téléphone, c'est normal.
+## Ce que fait l'app
 
-## Test dans la voiture
+**Dans la voiture (Android Auto)**
+- Trajet en cours, batterie, total du jour, bouton Démarrer / Arrêter
+- Derniers trajets
+- Bornes de recharge proches et alerte batterie basse
+- Diagnostic : tout ce que la voiture transmet, avec la raison quand une valeur manque
 
-1. Connecte le téléphone au Scénic et lance Android Auto.
-2. Ouvre le lanceur d'apps et choisis **Scénic Trajets (test)**.
-3. Si la ligne « Permissions » indique des permissions manquantes, touche-la pour les accorder.
-4. Roule quelques minutes, puis prends l'écran en photo à l'arrêt.
+**Sur le téléphone**
+- Historique des trajets et carte du parcours
+- Bilan : distance, énergie, coût, comparaison avec l'essence, journal des recharges
+- Trajets domicile-travail comparés à la moyenne du même parcours
+- Température extérieure de chaque trajet
+- Envoi des trajets vers un serveur [Dawarich](https://dawarich.app)
 
-## Ce que le résultat nous dira
+L'enregistrement peut démarrer tout seul quand le téléphone détecte la conduite avec Android Auto connecté. Il s'arrête à la déconnexion ou après 10 minutes à l'arrêt.
 
-| Ce que tu vois | Ce que ça veut dire pour la suite |
-|---|---|
-| Batterie et kilométrage affichent des valeurs | Tout peut venir directement de la voiture |
-| « non transmis par la voiture » | Il faudra passer par l'API My Renault ou un dongle OBD2 |
-| Vitesse seule | Le GPS du téléphone suffit pour la distance, la batterie viendra d'ailleurs |
+## Installer
 
-Les valeurs sont aussi écrites dans le journal Android (Logcat dans Android Studio, filtre `ScenicTest`).
+**Depuis GitHub :** ouvre la dernière exécution réussie de *Build APK* dans l'onglet *Actions*, télécharge `scenic-trajets-debug`, puis installe l'APK sur le téléphone.
+
+**Depuis Android Studio :** ouvre ce dossier, branche le téléphone avec le débogage USB activé, puis clique sur ▶ *Run*.
+
+**Depuis Google Play :** réservé aux testeurs du canal « Tests internes ».
+
+Si l'app installée hors Google Play n'apparaît pas dans la voiture, active le mode développeur d'Android Auto (*Paramètres > Appareils connectés > Android Auto*, touche « Version » 10 fois), puis coche **Sources inconnues** dans *Paramètres pour les développeurs*.
+
+## Régler
+
+Dans l'app, ouvre *Réglages* :
+
+1. **Android Auto et autorisations** : autorise la localisation et les données du véhicule.
+2. **Véhicules** : chaque voiture est ajoutée à sa première connexion. Vérifie la capacité de la batterie.
+3. **Prix de l'énergie** : prix du kWh et de l'essence, pour le calcul des coûts.
+4. **Dawarich** (facultatif) : adresse du serveur et clé API, puis *Enregistrer et tester la connexion*. Si Dawarich tourne sur Umbrel, `/api/*` doit être accessible sans connexion Umbrel.
+
+## Données
+
+- Les trajets restent sur le téléphone, avec une copie dans *Téléchargements/Scenic Trajets*.
+- Les fichiers de points sont gardés 2 mois par défaut. Si l'envoi automatique à Dawarich est configuré, un trajet n'est jamais supprimé avant d'avoir été envoyé.
+- Pour les bornes et les cartes (OpenStreetMap), la température (Open-Meteo) et le nom des lieux (service d'adresses d'Android), l'app interroge des services externes, qui reçoivent donc des positions.
+
+## Compiler
+
+```bash
+./gradlew assembleDebug
+```
+
+Il faut le JDK 17. L'APK se trouve dans `app/build/outputs/apk/debug/`.
+
+## En cas de problème
+
+*Réglages > Dépannage* affiche l'erreur exacte du dernier plantage. Sur un ordinateur, le journal Android utilise les filtres `ScenicTest` (données de la voiture), `ScenicTrajet` (enregistrement) et `ScenicSync` (envoi).
